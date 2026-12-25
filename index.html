@@ -17,16 +17,28 @@ input,button{font-size:17px;border-radius:12px}
 .card{background:#fff;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 2px 10px #0001}
 .card h2{margin:0 0 8px;text-transform:capitalize}
 .term{display:inline-block;background:#e2f2f4;padding:8px 12px;border-radius:20px;margin:5px;cursor:pointer}
-#chat{display:none;height:100dvh;flex-direction:column;background:#e9e2d8}
-#top{background:#075e54;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+#chat{display:none;height:100dvh;flex-direction:column;color:#fff;
+background:
+radial-gradient(circle at 15% 10%,#a4133c88,transparent 45%),
+radial-gradient(circle at 85% 85%,#ff4d6d55,transparent 45%),
+linear-gradient(160deg,#2b0510,#590d22 45%,#800f2f 75%,#3d0716)}
+.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+#top{margin:12px 12px 4px;padding:13px 16px;border-radius:24px;display:flex;justify-content:space-between;align-items:center}
 #msgs{flex:1;overflow-y:auto;padding:14px}
-.b{max-width:78%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;clear:both;float:left;word-wrap:break-word}
-.me{background:#d9fdd3;float:right}
-small{display:block;opacity:.55;font-size:11px;text-align:right;margin-top:3px}
-#bar{display:flex;gap:8px;padding:10px;background:#f0f0f0}
-#txt{flex:1;padding:13px;border:0}
-#send{background:#00a884;color:#fff;border:0;padding:0 18px}
-#exit{background:none;border:0;color:#fff;font-size:22px}
+.b{max-width:78%;padding:10px 14px;border-radius:22px;margin:7px 0;clear:both;float:left;word-wrap:break-word;
+background:rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.me{float:right;background:linear-gradient(135deg,rgba(255,77,109,.55),rgba(164,19,60,.55))}
+.b img{max-width:220px;width:100%;border-radius:16px;display:block}
+.b audio{width:220px;max-width:100%}
+small{display:block;opacity:.75;font-size:11px;text-align:right;margin-top:3px}
+#bar{display:flex;gap:6px;margin:4px 12px 14px;padding:8px;border-radius:28px;align-items:center}
+#txt{flex:1;padding:12px;border:0;min-width:0;background:transparent;color:#fff;outline:none}
+#txt::placeholder{color:rgba(255,255,255,.7)}
+#send{background:linear-gradient(135deg,#ff4d6d,#a4133c);color:#fff;border:1px solid rgba(255,255,255,.4);padding:12px 16px;border-radius:22px}
+.icon{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:11px 12px;border-radius:22px;color:#fff}
+.rec{background:#e53935!important}
+#exit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:16px;width:34px;height:34px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -39,9 +51,15 @@ small{display:block;opacity:.55;font-size:11px;text-align:right;margin-top:3px}
 </main>
 </div>
 <div id="chat">
-<div id="top"><b>usvtw</b><button id="exit">✕</button></div>
+<div id="top" class="glass"><b>usvtw</b><button id="exit">✕</button></div>
 <div id="msgs"></div>
-<div id="bar"><input id="txt" placeholder="Mensaje"><button id="send">➤</button></div>
+<div id="bar" class="glass">
+<button class="icon" id="cam">📷</button>
+<button class="icon" id="mic">🎤</button>
+<input type="file" id="file" accept="image/*" hidden>
+<input id="txt" placeholder="Mensaje">
+<button id="send">➤</button>
+</div>
 </div>
 <script>
 const BASE="https://usss-f960f-default-rtdb.firebaseio.com/";
@@ -74,7 +92,7 @@ async function hash(t){
  let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-let room=null,timer=null,me=localStorage.getItem('dw_name')||'';
+let room=null,timer=null,etag=null,me=localStorage.getItem('dw_name')||'';
 async function buscar(){
  let v=q.value.trim().toLowerCase();
  if(v.startsWith('usvtw')&&v.length>=11){abrir(await hash(v));return;}
@@ -82,7 +100,7 @@ async function buscar(){
  else if(v)result.innerHTML='<div class="card"><p>Sin resultados para “'+v+'”.</p></div>';
 }
 function abrir(r){
- room=r;
+ room=r;etag=null;
  if(!me){me=prompt('¿Cómo te llamas en el chat?')||'Yo';localStorage.setItem('dw_name',me);}
  document.getElementById('wiki').style.display='none';
  document.getElementById('chat').style.display='flex';
@@ -92,12 +110,19 @@ function abrir(r){
 async function cargar(){
  if(!room)return;
  try{
-  let res=await fetch(BASE+room+'/mensajes.json');
+  let opt={headers:{'X-Firebase-ETag':'true'}};
+  if(etag)opt.headers['If-None-Match']=etag;
+  let res=await fetch(BASE+room+'/mensajes.json',opt);
+  if(res.status===304)return;
+  etag=res.headers.get('ETag');
   let data=await res.json();
   let box=document.getElementById('msgs');box.innerHTML='';
-  if(data)Object.values(data).sort((a,b)=>a.ts-b.ts).forEach(m=>{
+  if(data)Object.values(data).sort((a,b)=>a.ts-b.ts).slice(-100).forEach(m=>{
    let d=document.createElement('div');
-   d.className='b'+(m.n===me?' me':'');d.textContent=m.t;
+   d.className='b'+(m.n===me?' me':'');
+   if(m.img){let i=document.createElement('img');i.src=m.img;d.appendChild(i);}
+   else if(m.audio){let a=document.createElement('audio');a.controls=true;a.src=m.audio;d.appendChild(a);}
+   else d.textContent=m.t||'';
    let h=document.createElement('small');
    h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
    d.appendChild(h);box.appendChild(d);
@@ -105,15 +130,54 @@ async function cargar(){
   box.scrollTop=999999;
  }catch(e){}
 }
+async function post(obj){
+ obj.n=me;obj.ts=Date.now();
+ await fetch(BASE+room+'/mensajes.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+ etag=null;cargar();
+}
 async function enviar(){
  let t=document.getElementById('txt').value.trim();
  if(!t||!room)return;
  document.getElementById('txt').value='';
- await fetch(BASE+room+'/mensajes.json',{method:'POST',body:JSON.stringify({n:me,t:t,ts:Date.now()})});
- cargar();
+ post({t:t});
 }
 document.getElementById('send').onclick=enviar;
 document.getElementById('txt').addEventListener('keydown',e=>{if(e.key==='Enter')enviar()});
+const file=document.getElementById('file');
+document.getElementById('cam').onclick=()=>file.click();
+file.onchange=()=>{
+ let f=file.files[0];if(!f)return;
+ let img=new Image();
+ img.onload=()=>{
+  let c=document.createElement('canvas');
+  let s=Math.min(1,900/Math.max(img.width,img.height));
+  c.width=img.width*s;c.height=img.height*s;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  post({img:c.toDataURL('image/jpeg',0.7)});
+ };
+ img.src=URL.createObjectURL(f);file.value='';
+};
+let rec=null,chunks=[];
+document.getElementById('mic').onclick=async()=>{
+ let btn=document.getElementById('mic');
+ if(rec&&rec.state==='recording'){rec.stop();return;}
+ try{
+  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(stream);chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{
+   btn.textContent='🎤';btn.classList.remove('rec');
+   stream.getTracks().forEach(t=>t.stop());
+   let blob=new Blob(chunks,{type:rec.mimeType});
+   if(blob.size>900000){alert('Audio muy largo');return;}
+   let r=new FileReader();
+   r.onload=()=>post({audio:r.result});
+   r.readAsDataURL(blob);
+  };
+  rec.start();btn.textContent='⏹';btn.classList.add('rec');
+  setTimeout(()=>{if(rec.state==='recording')rec.stop()},60000);
+ }catch(e){alert('No se pudo usar el micrófono');}
+};
 document.getElementById('exit').onclick=()=>{
  clearInterval(timer);room=null;
  document.getElementById('msgs').innerHTML='';
