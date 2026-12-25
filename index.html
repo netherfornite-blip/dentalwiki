@@ -38,22 +38,16 @@ small{display:block;opacity:.55;font-size:11px;text-align:right;margin-top:3px}
 <div class="card"><h2>Términos frecuentes</h2><div id="terms"></div></div>
 </main>
 </div>
-
 <div id="chat">
 <div id="top"><b>usvtw</b><button id="exit">✕</button></div>
 <div id="msgs"></div>
 <div id="bar"><input id="txt" placeholder="Mensaje"><button id="send">➤</button></div>
 </div>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-firebase.initializeApp({databaseURL:"https://usss-f960f-default-rtdb.firebaseio.com"});
-const db=firebase.database();
+const BASE="https://usss-f960f-default-rtdb.firebaseio.com/";
 const D={
 caries:"Destrucción de los tejidos duros del diente causada por bacterias y ácidos.",
 molar:"Diente posterior encargado principalmente de triturar los alimentos.",
-encia:"Tejido que rodea y protege la base de los dientes.",
 "encía":"Tejido que rodea y protege la base de los dientes.",
 esmalte:"Capa externa y más dura del diente.",
 dentina:"Tejido situado debajo del esmalte, más blando que este.",
@@ -65,11 +59,9 @@ endodoncia:"Tratamiento de la pulpa dental, conocido como tratamiento de conduct
 periodoncia:"Especialidad que trata las encías y los tejidos de soporte del diente.",
 implante:"Pieza que se coloca en el hueso para sustituir la raíz de un diente.",
 corona:"Parte visible del diente o restauración que lo cubre.",
-raiz:"Parte del diente que está dentro del hueso.",
 "raíz":"Parte del diente que está dentro del hueso.",
 gingivitis:"Inflamación de las encías, generalmente por acumulación de placa.",
 bruxismo:"Hábito de apretar o rechinar los dientes.",
-fluor:"Mineral que ayuda a prevenir la caries.",
 "flúor":"Mineral que ayuda a prevenir la caries."
 };
 const q=document.getElementById('q'),result=document.getElementById('result');
@@ -82,38 +74,48 @@ async function hash(t){
  let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-let ref=null,me=localStorage.getItem('dw_name')||'';
+let room=null,timer=null,me=localStorage.getItem('dw_name')||'';
 async function buscar(){
  let v=q.value.trim().toLowerCase();
  if(v.startsWith('usvtw')&&v.length>=11){abrir(await hash(v));return;}
  if(D[v])result.innerHTML='<div class="card"><h2>'+v+'</h2><p>'+D[v]+'</p></div>';
  else if(v)result.innerHTML='<div class="card"><p>Sin resultados para “'+v+'”.</p></div>';
 }
-function abrir(room){
+function abrir(r){
+ room=r;
  if(!me){me=prompt('¿Cómo te llamas en el chat?')||'Yo';localStorage.setItem('dw_name',me);}
  document.getElementById('wiki').style.display='none';
  document.getElementById('chat').style.display='flex';
  q.value='';result.innerHTML='';
- ref=db.ref(room+'/mensajes');
- ref.off();
- ref.limitToLast(200).on('child_added',s=>{
-  let m=s.val(),d=document.createElement('div');
-  d.className='b'+(m.n===me?' me':'');
-  d.textContent=m.t;
-  let h=document.createElement('small');
-  h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  d.appendChild(h);document.getElementById('msgs').appendChild(d);
-  document.getElementById('msgs').scrollTop=999999;
- });
+ cargar();timer=setInterval(cargar,3000);
 }
-function enviar(){
+async function cargar(){
+ if(!room)return;
+ try{
+  let res=await fetch(BASE+room+'/mensajes.json');
+  let data=await res.json();
+  let box=document.getElementById('msgs');box.innerHTML='';
+  if(data)Object.values(data).sort((a,b)=>a.ts-b.ts).forEach(m=>{
+   let d=document.createElement('div');
+   d.className='b'+(m.n===me?' me':'');d.textContent=m.t;
+   let h=document.createElement('small');
+   h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+   d.appendChild(h);box.appendChild(d);
+  });
+  box.scrollTop=999999;
+ }catch(e){}
+}
+async function enviar(){
  let t=document.getElementById('txt').value.trim();
- if(t&&ref){ref.push({n:me,t:t,ts:Date.now()});document.getElementById('txt').value='';}
+ if(!t||!room)return;
+ document.getElementById('txt').value='';
+ await fetch(BASE+room+'/mensajes.json',{method:'POST',body:JSON.stringify({n:me,t:t,ts:Date.now()})});
+ cargar();
 }
 document.getElementById('send').onclick=enviar;
 document.getElementById('txt').addEventListener('keydown',e=>{if(e.key==='Enter')enviar()});
 document.getElementById('exit').onclick=()=>{
- if(ref)ref.off();
+ clearInterval(timer);room=null;
  document.getElementById('msgs').innerHTML='';
  document.getElementById('chat').style.display='none';
  document.getElementById('wiki').style.display='block';
