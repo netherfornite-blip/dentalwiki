@@ -45,7 +45,7 @@ linear-gradient(160deg,#241016,#3d1622 50%,#2a1119)}
 @keyframes flota1{from{transform:translate(0,0) scale(1)}to{transform:translate(110px,170px) scale(1.3)}}
 @keyframes flota2{from{transform:translate(0,0) scale(1.15)}to{transform:translate(-120px,-180px) scale(.92)}}
 #egg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:2;padding:30px;opacity:0;transition:opacity 1s}
-#egg p{font-family:Georgia,serif;font-style:italic;font-size:33px;line-height:1.4;margin:0;color:rgba(255,232,238,.95);text-shadow:0 0 16px rgba(220,140,165,.85),0 0 42px rgba(190,100,130,.55);animation:brilla 2.8s ease-in-out infinite alternate}
+#egg p{font-family:Georgia,serif;font-style:italic;font-size:32px;line-height:1.4;margin:0;color:rgba(255,232,238,.95);text-shadow:0 0 16px rgba(220,140,165,.85),0 0 42px rgba(190,100,130,.55);animation:brilla 2.8s ease-in-out infinite alternate}
 @keyframes brilla{from{transform:scale(.98)}to{transform:scale(1.03)}}
 .corazon{position:absolute;bottom:-40px;color:rgba(235,180,195,.7);text-shadow:0 0 10px rgba(220,140,165,.7);animation:sube linear infinite}
 @keyframes sube{to{transform:translateY(-115dvh) rotate(40deg);opacity:0}}
@@ -92,7 +92,7 @@ button:active{transform:scale(.92)}
 </main>
 </div>
 <div id="chat">
-<div id="egg"><p>Te amo, mi mujer hermosa.<br>Eres la mejor ♥</p></div>
+<div id="egg"><p id="frase"></p></div>
 <div id="top" class="glass"><b id="titulo">usvtw</b><button id="exit">✕</button></div>
 <div id="msgs"></div>
 <div id="bar" class="glass">
@@ -105,6 +105,28 @@ button:active{transform:scale(.92)}
 </div>
 <script>
 const BASE="https://usss-f960f-default-rtdb.firebaseio.com/";
+const FRASES=[
+"Te amo, mi mujer hermosa. Eres la mejor ♥",
+"Pienso en ti todo el día ♥",
+"Eres mi lugar favorito ♥",
+"Contigo todo es mejor ♥",
+"Eres lo más bonito que me ha pasado ♥",
+"Te amo más de lo que te imaginas ♥",
+"Eres mi pensamiento favorito ♥",
+"Mi corazón es tuyo ♥",
+"Eres mi casualidad más bonita ♥",
+"Te elijo a ti, siempre ♥",
+"Tu sonrisa es mi debilidad ♥",
+"Eres mi paz ♥",
+"Te amo hoy, mañana y siempre ♥",
+"Pienso en ti y sonrío solo ♥",
+"Eres la mejor parte de mi día ♥",
+"Mi mujer hermosa, te amo ♥",
+"Contigo quiero todo ♥",
+"Eres mi sueño hecho realidad ♥",
+"Te amo, no lo dudes nunca ♥",
+"Eres mi persona favorita ♥"
+];
 const ART=[
 ["Anatomía","Diente y sus partes","El diente se divide en corona, cuello y raíz. Por dentro tiene esmalte, dentina, pulpa y cemento.","Corona: parte visible cubierta de esmalte;Cuello: unión entre corona y raíz;Raíz: dentro del hueso, cubierta de cemento;Ápice: punta de la raíz por donde entran nervios y vasos"],
 ["Anatomía","Tipos de dientes","Hay 32 dientes permanentes: incisivos, caninos, premolares y molares. Los temporales o de leche son 20.","Incisivos: cortan;Caninos: desgarran, los más largos;Premolares: trituran y desgarran;Molares: trituran, tienen varias raíces"],
@@ -207,16 +229,20 @@ async function hash(t){
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 let room=null,timer=null,etag=null,me=localStorage.getItem('dw_name')||'';
-let eggVisto=0,eggMostrando=false;
+let eggVisto=null,eggMostrando=false,ultimaFrase=-1;
 function esTeAmo(s){return (s||'').toLowerCase().includes('te amo');}
 function mostrarEgg(){
  if(eggMostrando)return;
  eggMostrando=true;
+ let i;
+ do{i=Math.floor(Math.random()*FRASES.length);}while(i===ultimaFrase);
+ ultimaFrase=i;
+ document.getElementById('frase').textContent=FRASES[i];
  let egg=document.getElementById('egg');
  egg.style.display='flex';
  requestAnimationFrame(()=>egg.style.opacity='1');
  if(!egg.querySelector('.corazon')){
-  for(let i=0;i<18;i++){
+  for(let j=0;j<18;j++){
    let c=document.createElement('span');c.className='corazon';c.textContent='♥';
    c.style.left=Math.random()*96+'%';
    c.style.fontSize=(14+Math.random()*22)+'px';
@@ -231,6 +257,7 @@ function mostrarEgg(){
 function revisarEgg(lista){
  if(!lista)return;
  let n=lista.filter(m=>esTeAmo(m.t)).length;
+ if(eggVisto===null){eggVisto=n;return;}
  if(n>eggVisto){eggVisto=n;mostrarEgg();}
 }
 document.getElementById('titulo').onclick=()=>{
@@ -238,7 +265,7 @@ document.getElementById('titulo').onclick=()=>{
  if(n){me=n.trim();localStorage.setItem('dw_name',me);etag=null;cargar();}
 };
 function abrir(r){
- room=r;etag=null;eggVisto=0;
+ room=r;etag=null;eggVisto=null;
  if(!me){me=prompt('¿Cómo te llamas en el chat?')||'Yo';localStorage.setItem('dw_name',me);}
  document.getElementById('wiki').style.display='none';
  document.getElementById('chat').style.display='flex';
@@ -311,7 +338,7 @@ async function enviar(){
  let t=document.getElementById('txt').value.trim();
  if(!t||!room)return;
  document.getElementById('txt').value='';
- if(esTeAmo(t))mostrarEgg();
+ if(esTeAmo(t)){eggVisto=(eggVisto||0)+1;mostrarEgg();}
  post({t:t});
 }
 document.getElementById('send').onclick=enviar;
