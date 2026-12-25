@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>DentalWiki</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DentalWiki">
+<style>
+*{box-sizing:border-box;font-family:-apple-system,Arial,sans-serif}
+body{margin:0;background:#f4f8f9;color:#17323a}
+header{background:#0e7c86;color:#fff;padding:22px 18px}
+h1{margin:0;font-size:30px}header p{margin:5px 0 0;opacity:.9}
+main{padding:18px;max-width:650px;margin:auto}
+input,button{font-size:17px;border-radius:12px}
+#q{width:100%;padding:15px;border:1px solid #bfd6da}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 2px 10px #0001}
+.card h2{margin:0 0 8px;text-transform:capitalize}
+.term{display:inline-block;background:#e2f2f4;padding:8px 12px;border-radius:20px;margin:5px;cursor:pointer}
+#chat{display:none;height:100dvh;flex-direction:column;background:#e9e2d8}
+#top{background:#075e54;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+#msgs{flex:1;overflow-y:auto;padding:14px}
+.b{max-width:78%;padding:9px 12px;border-radius:14px;margin:6px 0;background:#fff;clear:both;float:left;word-wrap:break-word}
+.me{background:#d9fdd3;float:right}
+small{display:block;opacity:.55;font-size:11px;text-align:right;margin-top:3px}
+#bar{display:flex;gap:8px;padding:10px;background:#f0f0f0}
+#txt{flex:1;padding:13px;border:0}
+#send{background:#00a884;color:#fff;border:0;padding:0 18px}
+#exit{background:none;border:0;color:#fff;font-size:22px}
+</style>
+</head>
+<body>
+<div id="wiki">
+<header><h1>🦷 DentalWiki</h1><p>Enciclopedia de estomatología</p></header>
+<main>
+<input id="q" placeholder="Buscar un término..." autocomplete="off">
+<div id="result"></div>
+<div class="card"><h2>Términos frecuentes</h2><div id="terms"></div></div>
+</main>
+</div>
+
+<div id="chat">
+<div id="top"><b>usvtw</b><button id="exit">✕</button></div>
+<div id="msgs"></div>
+<div id="bar"><input id="txt" placeholder="Mensaje"><button id="send">➤</button></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({databaseURL:"https://usss-f960f-default-rtdb.firebaseio.com"});
+const db=firebase.database();
+const D={
+caries:"Destrucción de los tejidos duros del diente causada por bacterias y ácidos.",
+molar:"Diente posterior encargado principalmente de triturar los alimentos.",
+encia:"Tejido que rodea y protege la base de los dientes.",
+"encía":"Tejido que rodea y protege la base de los dientes.",
+esmalte:"Capa externa y más dura del diente.",
+dentina:"Tejido situado debajo del esmalte, más blando que este.",
+pulpa:"Tejido interno del diente que contiene nervios y vasos sanguíneos.",
+placa:"Película de bacterias que se acumula sobre los dientes.",
+sarro:"Placa dental endurecida por minerales.",
+ortodoncia:"Especialidad que corrige la posición de los dientes y la mordida.",
+endodoncia:"Tratamiento de la pulpa dental, conocido como tratamiento de conducto.",
+periodoncia:"Especialidad que trata las encías y los tejidos de soporte del diente.",
+implante:"Pieza que se coloca en el hueso para sustituir la raíz de un diente.",
+corona:"Parte visible del diente o restauración que lo cubre.",
+raiz:"Parte del diente que está dentro del hueso.",
+"raíz":"Parte del diente que está dentro del hueso.",
+gingivitis:"Inflamación de las encías, generalmente por acumulación de placa.",
+bruxismo:"Hábito de apretar o rechinar los dientes.",
+fluor:"Mineral que ayuda a prevenir la caries.",
+"flúor":"Mineral que ayuda a prevenir la caries."
+};
+const q=document.getElementById('q'),result=document.getElementById('result');
+Object.keys(D).slice(0,12).forEach(t=>{
+ let s=document.createElement('span');s.className='term';s.textContent=t;
+ s.onclick=()=>{q.value=t;buscar()};document.getElementById('terms').appendChild(s);
+});
+q.addEventListener('keydown',e=>{if(e.key==='Enter')buscar()});
+async function hash(t){
+ let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+let ref=null,me=localStorage.getItem('dw_name')||'';
+async function buscar(){
+ let v=q.value.trim().toLowerCase();
+ if(v.startsWith('usvtw')&&v.length>=11){abrir(await hash(v));return;}
+ if(D[v])result.innerHTML='<div class="card"><h2>'+v+'</h2><p>'+D[v]+'</p></div>';
+ else if(v)result.innerHTML='<div class="card"><p>Sin resultados para “'+v+'”.</p></div>';
+}
+function abrir(room){
+ if(!me){me=prompt('¿Cómo te llamas en el chat?')||'Yo';localStorage.setItem('dw_name',me);}
+ document.getElementById('wiki').style.display='none';
+ document.getElementById('chat').style.display='flex';
+ q.value='';result.innerHTML='';
+ ref=db.ref(room+'/mensajes');
+ ref.off();
+ ref.limitToLast(200).on('child_added',s=>{
+  let m=s.val(),d=document.createElement('div');
+  d.className='b'+(m.n===me?' me':'');
+  d.textContent=m.t;
+  let h=document.createElement('small');
+  h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.appendChild(h);document.getElementById('msgs').appendChild(d);
+  document.getElementById('msgs').scrollTop=999999;
+ });
+}
+function enviar(){
+ let t=document.getElementById('txt').value.trim();
+ if(t&&ref){ref.push({n:me,t:t,ts:Date.now()});document.getElementById('txt').value='';}
+}
+document.getElementById('send').onclick=enviar;
+document.getElementById('txt').addEventListener('keydown',e=>{if(e.key==='Enter')enviar()});
+document.getElementById('exit').onclick=()=>{
+ if(ref)ref.off();
+ document.getElementById('msgs').innerHTML='';
+ document.getElementById('chat').style.display='none';
+ document.getElementById('wiki').style.display='block';
+};
+</script>
+</body>
+</html>
