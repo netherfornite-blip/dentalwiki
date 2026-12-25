@@ -8,50 +8,89 @@
 <meta name="apple-mobile-web-app-title" content="DentalWiki">
 <style>
 *{box-sizing:border-box;font-family:-apple-system,Arial,sans-serif}
-body{margin:0;background:#f4f8f9;color:#17323a}
-header{background:#0e7c86;color:#fff;padding:22px 18px}
-h1{margin:0;font-size:30px}header p{margin:5px 0 0;opacity:.9}
-main{padding:18px;max-width:650px;margin:auto}
-input,button{font-size:17px;border-radius:12px}
-#q{width:100%;padding:15px;border:1px solid #bfd6da}
-.card{background:#fff;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 2px 10px #0001}
-.card h2{margin:0 0 8px;text-transform:capitalize}
-.term{display:inline-block;background:#e2f2f4;padding:8px 12px;border-radius:20px;margin:5px;cursor:pointer}
-#chat{display:none;height:100dvh;flex-direction:column;color:#fff;
-background:
-radial-gradient(circle at 15% 10%,#a4133c88,transparent 45%),
-radial-gradient(circle at 85% 85%,#ff4d6d55,transparent 45%),
-linear-gradient(160deg,#2b0510,#590d22 45%,#800f2f 75%,#3d0716)}
-.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
-#top{margin:12px 12px 4px;padding:13px 16px;border-radius:24px;display:flex;justify-content:space-between;align-items:center}
+body{margin:0;background:#eef6f7;color:#17323a}
+header{background:linear-gradient(135deg,#0e7c86,#0a5a63);color:#fff;padding:24px 18px}
+h1{margin:0;font-size:32px}header p{margin:5px 0 0;opacity:.92}
+main{padding:16px;max-width:680px;margin:auto}
+input,button{font-size:17px;border-radius:14px}
+#q{width:100%;padding:15px;border:1px solid #bfd6da;background:#fff}
+.modos{display:flex;gap:8px;margin:14px 0}
+.modos button{flex:1;padding:13px;border:0;background:#0e7c86;color:#fff;font-weight:600}
+.modos button:nth-child(2){background:#128091}
+.modos button:nth-child(3){background:#5b8c5a}
+.chip{display:inline-block;background:#d9edef;color:#0a5a63;padding:8px 13px;border-radius:20px;margin:4px;cursor:pointer;font-weight:600}
+.chip.on{background:#0e7c86;color:#fff}
+.card{background:#fff;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 2px 10px #0001}
+.card h2{margin:0 0 6px;font-size:21px}
+.card h3{margin:14px 0 6px;color:#0a5a63}
+.cat{font-size:12px;font-weight:700;color:#0e7c86;text-transform:uppercase;letter-spacing:.5px}
+.card li{margin:5px 0;line-height:1.45}
+.card p{line-height:1.55}
+.tema{cursor:pointer}
+.tema:active{transform:scale(.99)}
+#flash{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:linear-gradient(150deg,#0e7c86,#0a5a63);color:#fff}
+#flash h2{font-size:28px}
+.opcion{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:1px solid #bfd6da;background:#f7fbfb}
+.bien{background:#d9f2d9!important;border-color:#5b8c5a!important}
+.mal{background:#f8d7d7!important;border-color:#c0392b!important}
+.siguiente{width:100%;padding:14px;border:0;background:#0e7c86;color:#fff;font-weight:600;margin-top:10px}
+#chat{display:none;height:100dvh;flex-direction:column;color:#fff;position:relative;overflow:hidden;
+background:linear-gradient(160deg,#1c030a,#450818 45%,#5c0a20 75%,#24040e)}
+#chat::before,#chat::after{content:"";position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
+#chat::before{width:340px;height:340px;left:-90px;top:-60px;background:radial-gradient(circle,#ff4d6dcc,#a4133c66 60%,transparent 70%);animation:flota1 11s ease-in-out infinite alternate}
+#chat::after{width:380px;height:380px;right:-120px;bottom:-80px;background:radial-gradient(circle,#ff8fa3aa,#800f2f66 60%,transparent 70%);animation:flota2 13s ease-in-out infinite alternate}
+@keyframes flota1{from{transform:translate(0,0) scale(1)}to{transform:translate(120px,180px) scale(1.35)}}
+@keyframes flota2{from{transform:translate(0,0) scale(1.2)}to{transform:translate(-130px,-190px) scale(.9)}}
+#egg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:0;padding:30px}
+#egg p{font-family:Georgia,serif;font-style:italic;font-size:34px;line-height:1.35;margin:0;color:rgba(255,220,230,.92);text-shadow:0 0 18px rgba(255,77,109,.95),0 0 45px rgba(255,77,109,.65);animation:brilla 2.6s ease-in-out infinite alternate}
+@keyframes brilla{from{opacity:.65;transform:scale(.98)}to{opacity:1;transform:scale(1.03)}}
+.corazon{position:absolute;bottom:-40px;color:rgba(255,143,163,.75);text-shadow:0 0 12px rgba(255,77,109,.9);animation:sube linear infinite}
+@keyframes sube{to{transform:translateY(-115dvh) rotate(40deg);opacity:0}}
+#top,#msgs,#bar{position:relative;z-index:1}
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.45);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.65),inset 0 -12px 24px rgba(255,255,255,.08)}
+#top{margin:12px 12px 4px;padding:13px 16px;border-radius:26px;display:flex;justify-content:space-between;align-items:center}
 #msgs{flex:1;overflow-y:auto;padding:14px}
-.b{max-width:78%;padding:10px 14px;border-radius:22px;margin:7px 0;clear:both;float:left;word-wrap:break-word;
-background:rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
-border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4)}
-.me{float:right;background:linear-gradient(135deg,rgba(255,77,109,.55),rgba(164,19,60,.55))}
-.b img{max-width:220px;width:100%;border-radius:16px;display:block}
-.b audio{width:220px;max-width:100%}
-small{display:block;opacity:.75;font-size:11px;text-align:right;margin-top:3px}
-#bar{display:flex;gap:6px;margin:4px 12px 14px;padding:8px;border-radius:28px;align-items:center}
+.b{max-width:78%;padding:10px 14px;border-radius:24px;margin:7px 0;clear:both;float:left;word-wrap:break-word;background:rgba(255,255,255,.09);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 24px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -10px 20px rgba(255,255,255,.07)}
+.me{float:right;background:linear-gradient(135deg,rgba(255,77,109,.34),rgba(164,19,60,.3))}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.85)}to{opacity:1;transform:none}}
+.b img{max-width:220px;width:100%;border-radius:18px;display:block}
+small{display:block;opacity:.8;font-size:11px;text-align:right;margin-top:3px}
+.audio{display:flex;align-items:center;gap:10px;min-width:210px}
+.play{width:44px;height:44px;flex:none;border-radius:50%;color:#fff;font-size:16px;background:linear-gradient(135deg,rgba(255,77,109,.85),rgba(164,19,60,.85));border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.8)}
+.ondas{display:flex;align-items:center;gap:2.5px;flex:1;height:34px}
+.ondas i{width:3.5px;border-radius:3px;background:rgba(255,255,255,.35);transition:background .2s}
+.ondas i.on{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.dur{font-size:12px;opacity:.85;min-width:32px;text-align:right}
+#bar{display:flex;gap:6px;margin:4px 12px 14px;padding:8px;border-radius:30px;align-items:center}
 #txt{flex:1;padding:12px;border:0;min-width:0;background:transparent;color:#fff;outline:none}
-#txt::placeholder{color:rgba(255,255,255,.7)}
-#send{background:linear-gradient(135deg,#ff4d6d,#a4133c);color:#fff;border:1px solid rgba(255,255,255,.4);padding:12px 16px;border-radius:22px}
-.icon{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:11px 12px;border-radius:22px;color:#fff}
-.rec{background:#e53935!important}
-#exit{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:16px;width:34px;height:34px;border-radius:50%}
+#txt::placeholder{color:rgba(255,255,255,.75)}
+button{transition:transform .15s}
+button:active{transform:scale(.94)}
+#send{background:linear-gradient(135deg,rgba(255,77,109,.75),rgba(164,19,60,.75));color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 16px;border-radius:24px}
+.icon{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.45);padding:11px 12px;border-radius:24px;color:#fff}
+.rec{background:#e53935!important;animation:late 1s infinite}
+@keyframes late{50%{transform:scale(1.12)}}
+#exit{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:16px;width:34px;height:34px;border-radius:50%}
 </style>
 </head>
 <body>
 <div id="wiki">
-<header><h1>🦷 DentalWiki</h1><p>Enciclopedia de estomatología</p></header>
+<header><h1>🦷 DentalWiki</h1><p>Enciclopedia y guía de estudio de estomatología</p></header>
 <main>
-<input id="q" placeholder="Buscar un término..." autocomplete="off">
+<input id="q" placeholder="Buscar un tema... ej: caries, nervio, anestesia" autocomplete="off">
+<div class="modos">
+<button onclick="verTemas()">📚 Temas</button>
+<button onclick="tarjeta()">🃏 Repasar</button>
+<button onclick="quiz()">❓ Quiz</button>
+</div>
+<div id="cats"></div>
 <div id="result"></div>
-<div class="card"><h2>Términos frecuentes</h2><div id="terms"></div></div>
 </main>
 </div>
 <div id="chat">
-<div id="top" class="glass"><b>usvtw</b><button id="exit">✕</button></div>
+<div id="egg"><p>Te amo, mi mujer hermosa.<br>Eres la mejor ♥</p></div>
+<div id="top" class="glass"><b id="titulo">usvtw</b><button id="exit">✕</button></div>
 <div id="msgs"></div>
 <div id="bar" class="glass">
 <button class="icon" id="cam">📷</button>
@@ -63,49 +102,169 @@ small{display:block;opacity:.75;font-size:11px;text-align:right;margin-top:3px}
 </div>
 <script>
 const BASE="https://usss-f960f-default-rtdb.firebaseio.com/";
-const D={
-caries:"Destrucción de los tejidos duros del diente causada por bacterias y ácidos.",
-molar:"Diente posterior encargado principalmente de triturar los alimentos.",
-"encía":"Tejido que rodea y protege la base de los dientes.",
-esmalte:"Capa externa y más dura del diente.",
-dentina:"Tejido situado debajo del esmalte, más blando que este.",
-pulpa:"Tejido interno del diente que contiene nervios y vasos sanguíneos.",
-placa:"Película de bacterias que se acumula sobre los dientes.",
-sarro:"Placa dental endurecida por minerales.",
-ortodoncia:"Especialidad que corrige la posición de los dientes y la mordida.",
-endodoncia:"Tratamiento de la pulpa dental, conocido como tratamiento de conducto.",
-periodoncia:"Especialidad que trata las encías y los tejidos de soporte del diente.",
-implante:"Pieza que se coloca en el hueso para sustituir la raíz de un diente.",
-corona:"Parte visible del diente o restauración que lo cubre.",
-"raíz":"Parte del diente que está dentro del hueso.",
-gingivitis:"Inflamación de las encías, generalmente por acumulación de placa.",
-bruxismo:"Hábito de apretar o rechinar los dientes.",
-"flúor":"Mineral que ayuda a prevenir la caries."
-};
-const q=document.getElementById('q'),result=document.getElementById('result');
-Object.keys(D).slice(0,12).forEach(t=>{
- let s=document.createElement('span');s.className='term';s.textContent=t;
- s.onclick=()=>{q.value=t;buscar()};document.getElementById('terms').appendChild(s);
+/* [materia, tema, explicación, puntos clave separados por ;] */
+const ART=[
+["Anatomía","Diente y sus partes","El diente se divide en corona, cuello y raíz. Por dentro tiene esmalte, dentina, pulpa y cemento.","Corona: parte visible cubierta de esmalte;Cuello: unión entre corona y raíz;Raíz: dentro del hueso, cubierta de cemento;Ápice: punta de la raíz por donde entran nervios y vasos"],
+["Anatomía","Tipos de dientes","Hay 32 dientes permanentes: incisivos, caninos, premolares y molares. Los temporales o de leche son 20.","Incisivos: cortan;Caninos: desgarran, los más largos;Premolares: trituran y desgarran;Molares: trituran, tienen varias raíces"],
+["Anatomía","Numeración dental FDI","Sistema internacional de dos dígitos. El primero indica el cuadrante y el segundo el diente desde la línea media.","Permanentes: cuadrantes 1, 2, 3 y 4;Temporales: cuadrantes 5, 6, 7 y 8;Ejemplo: 11 incisivo central superior derecho;Ejemplo: 36 primer molar inferior izquierdo"],
+["Anatomía","Huesos del cráneo y la cara","El maxilar superior es fijo y forma parte del cráneo. La mandíbula es el único hueso móvil de la cara y se articula en la ATM.","Maxilar: sostiene los dientes superiores;Mandíbula: sostiene los inferiores;ATM: articulación temporomandibular;Cóndilo mandibular: parte que se articula con el temporal"],
+["Anatomía","Músculos de la masticación","Son los que mueven la mandíbula para masticar. Están inervados por la rama mandibular del trigémino.","Masetero: eleva la mandíbula, el más potente;Temporal: eleva y retrae;Pterigoideo medial: eleva;Pterigoideo lateral: abre y protruye"],
+["Anatomía","Nervio trigémino","Es el V par craneal, el principal nervio sensitivo de la cara y motor de la masticación. Tiene tres ramas.","Oftálmica V1: frente y ojo;Maxilar V2: dientes superiores, mejilla y paladar;Mandibular V3: dientes inferiores y músculos masticadores;Nervio alveolar inferior: rama de V3, se anestesia para molares inferiores"],
+["Anatomía","Glándulas salivales","Producen la saliva, que lubrica, protege contra la caries y empieza la digestión del almidón con la amilasa.","Parótida: la más grande, conducto de Stenon;Submandibular: produce la mayor parte en reposo;Sublingual: la más pequeña, bajo la lengua;Saliva: contiene calcio, fosfato y bicarbonato"],
+["Histología","Esmalte","Tejido más duro del cuerpo, 96 por ciento mineral, sobre todo hidroxiapatita. No tiene células, por eso no se regenera.","Lo forman los ameloblastos;No tiene nervios ni vasos;Su unidad básica es el prisma adamantino;Se desmineraliza con ácidos: así empieza la caries"],
+["Histología","Dentina","Tejido debajo del esmalte, 70 por ciento mineral. Tiene túbulos con prolongaciones de los odontoblastos, por eso duele.","La forman los odontoblastos;Dentina primaria: antes de la erupción;Dentina secundaria: se forma toda la vida;Dentina terciaria: respuesta a caries o desgaste"],
+["Histología","Pulpa dental","Tejido blando interno con nervios, vasos y células. Nutre al diente, forma dentina y da sensibilidad.","Odontoblastos: en la periferia, forman dentina;Fibroblastos: células más abundantes;Su inflamación es la pulpitis;Si muere, el diente pierde vitalidad"],
+["Histología","Periodonto","Conjunto de tejidos que sostienen el diente: encía, ligamento periodontal, cemento y hueso alveolar.","Encía: protege el cuello del diente;Ligamento periodontal: une raíz y hueso, amortigua;Cemento: cubre la raíz;Hueso alveolar: forma el alvéolo"],
+["Fisiología","Oclusión","Contacto entre dientes superiores e inferiores al cerrar. La clase I de Angle es la normal.","Clase I: relación normal de molares;Clase II: mandíbula retraída;Clase III: mandíbula adelantada;Sobremordida: cuánto cubren los superiores a los inferiores"],
+["Fisiología","Erupción dentaria","Salida del diente a la boca. Los temporales erupcionan desde los 6 meses y los permanentes desde los 6 años.","Primer temporal: incisivo central inferior;Primer permanente: primer molar, a los 6 años;Dentición mixta: de 6 a 12 años;Tercer molar o cordal: entre 17 y 25 años"],
+["Patología","Caries dental","Destrucción de los tejidos duros por ácidos de bacterias que fermentan azúcares. Es la enfermedad más frecuente del mundo.","Bacteria principal: Streptococcus mutans;Necesita diente, bacterias, azúcar y tiempo;Empieza como mancha blanca;Clasificación de Black: según la superficie afectada"],
+["Patología","Pulpitis","Inflamación de la pulpa, casi siempre por caries profunda. Causa dolor intenso.","Reversible: duele solo con frío o dulce y pasa rápido;Irreversible: dolor espontáneo, nocturno, que no cede;Tratamiento reversible: quitar caries y obturar;Irreversible: endodoncia o extracción"],
+["Patología","Gingivitis","Inflamación de la encía por placa bacteriana. Encía roja, hinchada y que sangra al cepillar. Es reversible.","Causa principal: placa acumulada;No hay pérdida de hueso;Se cura con limpieza y buen cepillado;Si avanza puede pasar a periodontitis"],
+["Patología","Periodontitis","Enfermedad que destruye ligamento y hueso que sostienen el diente. Es la primera causa de pérdida dental en adultos.","Hay bolsas periodontales;Pérdida de inserción y de hueso;Movilidad dentaria en fases avanzadas;Factores de riesgo: tabaco, diabetes, mala higiene"],
+["Patología","Absceso dental","Acumulación de pus por infección bacteriana. Puede ser periapical, en la punta de la raíz, o periodontal, en la encía.","Dolor pulsátil e hinchazón;Puede dar fiebre;Tratamiento: drenar y eliminar la causa;Antibiótico solo si hay fiebre o extensión"],
+["Patología","Bruxismo","Apretar o rechinar los dientes, sobre todo de noche. Desgasta el esmalte y sobrecarga la ATM.","Causas: estrés y mala oclusión;Síntomas: desgaste, dolor muscular, cefalea;Tratamiento: férula de descarga;Puede fracturar dientes y empastes"],
+["Prevención","Placa bacteriana y sarro","La placa es una película blanda de bacterias sobre el diente. Si se mineraliza se convierte en sarro, que solo se quita con limpieza profesional.","Placa: se elimina cepillando;Sarro: duro, no sale con cepillo;Reveladores de placa: la tiñen para verla;Cepillado: 2 veces al día con flúor"],
+["Prevención","Flúor","Mineral que refuerza el esmalte formando fluorapatita, más resistente al ácido. La medida anticaries más eficaz.","En pasta dental: 1000 a 1450 ppm;Barniz de flúor: aplicación profesional;Exceso en niños: fluorosis, manchas en el esmalte;Remineraliza lesiones iniciales"],
+["Prevención","Selladores de fosas y fisuras","Resina que se coloca en las superficies de masticar de molares sanos para que no se acumule placa en los surcos.","Indicados en molares recién erupcionados;Previenen caries oclusal;No requieren tallar el diente;Se revisan en cada control"],
+["Materiales","Resina compuesta","Material del color del diente para empastes estéticos. Se endurece con luz azul y se adhiere con adhesivo.","Matriz de resina más relleno de vidrio;Fotopolimerizable: lámpara LED;Requiere aislamiento de la saliva;Contracción al polimerizar: su mayor problema"],
+["Materiales","Amalgama","Aleación de mercurio con plata, estaño y cobre. Muy resistente pero de color metálico, hoy se usa poco.","Gran resistencia a la compresión;No se adhiere, necesita retención mecánica;Duradera en molares;En desuso por estética y por el mercurio"],
+["Materiales","Ionómero de vidrio","Material que se adhiere químicamente al diente y libera flúor. Útil en niños y cuellos dentarios.","Libera flúor: efecto anticaries;Tolera algo de humedad;Menos resistente que la resina;Se usa como base y en obturaciones temporales"],
+["Materiales","Alginato e impresiones","Material para tomar moldes de la boca. El alginato es irreversible y se mezcla con agua.","Alginato: rápido y económico, poca precisión;Silicona: mucha precisión para coronas;Se vacía con yeso para obtener el modelo;Yeso tipo IV: el más duro, para troqueles"],
+["Farmacología","Anestésicos locales","Bloquean el canal de sodio del nervio e impiden el dolor. En odontología se usa sobre todo lidocaína y articaína.","Lidocaína 2 por ciento con epinefrina: la más usada;Articaína: difunde mejor en hueso;Epinefrina: vasoconstrictor, alarga el efecto;Dosis máxima de lidocaína: 7 mg por kilo con vasoconstrictor"],
+["Farmacología","Técnicas de anestesia","Infiltrativa para dientes superiores y bloqueo troncular para molares inferiores, donde el hueso es muy denso.","Infiltrativa: junto al ápice del diente;Troncular: al nervio alveolar inferior;Mentoriana: labio y mentón;Nasopalatina: paladar anterior"],
+["Farmacología","Analgésicos y antibióticos","Para dolor dental: ibuprofeno y paracetamol. Antibióticos solo cuando hay infección extendida, no para pulpitis.","Ibuprofeno: antiinflamatorio, cuidado en estómago y riñón;Paracetamol: seguro, máximo 4 g al día;Amoxicilina: antibiótico de elección;Alérgicos a penicilina: clindamicina"],
+["Clínica","Historia clínica y examen","Base de todo tratamiento: motivo de consulta, antecedentes, examen extraoral e intraoral y odontograma.","Anamnesis: enfermedades, alergias, medicamentos;Examen extraoral: cara, ATM, ganglios;Intraoral: dientes, encías, mucosa;Odontograma: registro gráfico de cada diente"],
+["Clínica","Radiografías dentales","Imágenes con rayos X para ver lo que no se ve: caries entre dientes, raíces, hueso y cordales.","Periapical: diente completo y hueso cercano;Aleta de mordida: caries interproximales;Panorámica: toda la boca en una imagen;Principio ALARA: mínima radiación necesaria"],
+["Clínica","Endodoncia","Tratamiento de conductos: se retira la pulpa enferma, se limpian y desinfectan los conductos y se sellan con gutapercha.","Indicada en pulpitis irreversible y necrosis;Conductometría: medir la longitud de trabajo;Irrigación: hipoclorito de sodio;Obturación: gutapercha con sellador"],
+["Clínica","Exodoncia","Extracción de un diente. Se hace con fórceps y elevadores, luxando el diente hasta romper el ligamento periodontal.","Indicaciones: caries destruida, periodontitis avanzada;Contraindicaciones relativas: infección aguda, anticoagulados;Alveolitis seca: complicación dolorosa frecuente;Recomendación: no escupir ni fumar tras extraer"],
+["Clínica","Ortodoncia","Especialidad que corrige posición de dientes y mordida con aparatos fijos o removibles.","Brackets: aparatos fijos con arcos;Alineadores: férulas transparentes removibles;Maloclusiones: apiñamiento, diastemas, mordida cruzada;Retención: fase final para que no se muevan"],
+["Clínica","Prótesis dental","Reemplaza dientes perdidos: coronas, puentes, prótesis removibles e implantes.","Corona: cubre un diente tallado;Puente: apoyado en dientes vecinos;Prótesis removible: se quita para limpiar;Implante: tornillo de titanio en el hueso, osteointegración"],
+["Clínica","Odontopediatría","Atención dental de niños: dentición temporal, prevención, manejo de conducta y traumatismos.","Dientes de leche: 20, guían a los permanentes;Pulpotomía: tratamiento pulpar en temporales;Traumatismo: si un permanente se sale, reimplantar rápido;Primera visita: al salir el primer diente"],
+["Clínica","Bioseguridad","Normas para evitar infecciones cruzadas entre paciente y equipo dental.","Esterilización: autoclave a 121 grados;Barreras: guantes, mascarilla, gafas, bata;Instrumental crítico: se esteriliza;Superficies: desinfección entre pacientes"]
+];
+const q=document.getElementById('q'),result=document.getElementById('result'),cats=document.getElementById('cats');
+let catOn='Todas';
+['Todas',...new Set(ART.map(a=>a[0]))].forEach(c=>{
+ let s=document.createElement('span');s.className='chip'+(c==='Todas'?' on':'');s.textContent=c;
+ s.onclick=()=>{catOn=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.textContent===c));verTemas();};
+ cats.appendChild(s);
 });
-q.addEventListener('keydown',e=>{if(e.key==='Enter')buscar()});
+function tarjetaHTML(a){
+ return '<div class="card"><span class="cat">'+a[0]+'</span><h2>'+a[1]+'</h2><p>'+a[2]+'</p><h3>Puntos clave</h3><ul>'+
+ a[3].split(';').map(p=>'<li>'+p+'</li>').join('')+'</ul></div>';
+}
+function verTemas(){
+ let lista=ART.filter(a=>catOn==='Todas'||a[0]===catOn);
+ result.innerHTML=lista.map(a=>'<div class="card tema" onclick="abrirTema(\''+a[1]+'\')"><span class="cat">'+a[0]+'</span><h2>'+a[1]+'</h2><p>'+a[2].split('.')[0]+'.</p></div>').join('');
+ window.scrollTo(0,0);
+}
+function abrirTema(t){
+ let a=ART.find(x=>x[1]===t);
+ result.innerHTML=tarjetaHTML(a)+'<button class="siguiente" onclick="verTemas()">← Volver a los temas</button>';
+ window.scrollTo(0,0);
+}
+let flash=null,flashAbierta=false;
+function tarjeta(){
+ flash=ART[Math.floor(Math.random()*ART.length)];flashAbierta=false;
+ result.innerHTML='<div class="card" id="flash" onclick="voltear()"><span class="cat" style="color:#bfe6ea">'+flash[0]+'</span><h2>'+flash[1]+'</h2><p>Toca para ver la explicación</p></div>'+
+ '<button class="siguiente" onclick="tarjeta()">Otra tarjeta →</button>';
+}
+function voltear(){
+ if(flashAbierta)return;flashAbierta=true;
+ document.getElementById('flash').innerHTML='<h2>'+flash[1]+'</h2><p>'+flash[2]+'</p><p><b>'+flash[3].split(';').join('<br>')+'</b></p>';
+}
+let quizResp=null,puntos=0,preguntas=0;
+function quiz(){
+ let a=ART[Math.floor(Math.random()*ART.length)];
+ let malas=ART.filter(x=>x!==a).sort(()=>Math.random()-.5).slice(0,2);
+ let ops=[a,...malas].sort(()=>Math.random()-.5);
+ quizResp=a;
+ result.innerHTML='<div class="card"><span class="cat">Quiz · '+puntos+' de '+preguntas+'</span><h2>¿Qué es: '+a[1]+'?</h2>'+
+ ops.map(o=>'<button class="opcion" onclick="responder(this,\''+o[1]+'\')">'+o[2].split('.')[0]+'.</button>').join('')+
+ '<div id="quizExtra"></div></div>';
+}
+function responder(btn,titulo){
+ preguntas++;
+ let bien=titulo===quizResp[1];
+ if(bien)puntos++;
+ document.querySelectorAll('.opcion').forEach(b=>b.disabled=true);
+ btn.classList.add(bien?'bien':'mal');
+ document.getElementById('quizExtra').innerHTML='<p>'+(bien?'✅ Correcto. ':'❌ Era: '+quizResp[2])+'</p><button class="siguiente" onclick="quiz()">Siguiente pregunta →</button>';
+}
+q.addEventListener('input',()=>{
+ let v=q.value.trim().toLowerCase();
+ if(v.startsWith('usvtw'))return;
+ if(!v){verTemas();return;}
+ let lista=ART.filter(a=>(a[0]+' '+a[1]+' '+a[2]+' '+a[3]).toLowerCase().includes(v));
+ result.innerHTML=lista.length?lista.map(tarjetaHTML).join(''):'<div class="card"><p>Sin resultados para “'+v+'”.</p></div>';
+});
+q.addEventListener('keydown',async e=>{
+ if(e.key!=='Enter')return;
+ let v=q.value.trim().toLowerCase();
+ if(v.startsWith('usvtw')&&v.length>=11)abrir(await hash(v));
+});
+verTemas();
 async function hash(t){
  let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-let room=null,timer=null,etag=null,me=localStorage.getItem('dw_name')||'';
-async function buscar(){
- let v=q.value.trim().toLowerCase();
- if(v.startsWith('usvtw')&&v.length>=11){abrir(await hash(v));return;}
- if(D[v])result.innerHTML='<div class="card"><h2>'+v+'</h2><p>'+D[v]+'</p></div>';
- else if(v)result.innerHTML='<div class="card"><p>Sin resultados para “'+v+'”.</p></div>';
+let room=null,timer=null,etag=null,eggOn=false,me=localStorage.getItem('dw_name')||'';
+function activarEgg(){
+ if(eggOn)return;eggOn=true;
+ let egg=document.getElementById('egg');egg.style.display='flex';
+ for(let i=0;i<18;i++){
+  let c=document.createElement('span');c.className='corazon';c.textContent='♥';
+  c.style.left=Math.random()*96+'%';
+  c.style.fontSize=(14+Math.random()*22)+'px';
+  c.style.animationDuration=(6+Math.random()*7)+'s';
+  c.style.animationDelay=(-Math.random()*10)+'s';
+  egg.appendChild(c);
+ }
 }
+function revisarEgg(nombres){
+ if(me.trim().toLowerCase()==='my boy')activarEgg();
+ if(nombres&&nombres.some(n=>(n||'').trim().toLowerCase()==='my boy'))activarEgg();
+}
+document.getElementById('titulo').onclick=()=>{
+ let n=prompt('¿Cómo te llamas en el chat?',me);
+ if(n){me=n.trim();localStorage.setItem('dw_name',me);revisarEgg();etag=null;cargar();}
+};
 function abrir(r){
  room=r;etag=null;
  if(!me){me=prompt('¿Cómo te llamas en el chat?')||'Yo';localStorage.setItem('dw_name',me);}
  document.getElementById('wiki').style.display='none';
  document.getElementById('chat').style.display='flex';
- q.value='';result.innerHTML='';
+ q.value='';revisarEgg();
  cargar();timer=setInterval(cargar,3000);
+}
+function fmt(s){if(!isFinite(s))return '0:00';s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function reproductor(src,seed){
+ let wrap=document.createElement('div');wrap.className='audio';
+ let btn=document.createElement('button');btn.className='play';btn.textContent='▶';
+ let ondas=document.createElement('div');ondas.className='ondas';
+ let barras=[];
+ for(let i=0;i<24;i++){
+  let bar=document.createElement('i');
+  bar.style.height=(8+Math.abs(Math.sin(seed+i*1.7))*22)+'px';
+  ondas.appendChild(bar);barras.push(bar);
+ }
+ let dur=document.createElement('span');dur.className='dur';dur.textContent='0:00';
+ let a=document.createElement('audio');a.src=src;a.preload='metadata';
+ a.onloadedmetadata=()=>dur.textContent=fmt(a.duration);
+ a.ontimeupdate=()=>{
+  dur.textContent=fmt(a.currentTime);
+  let n=a.duration?Math.floor(a.currentTime/a.duration*24):0;
+  barras.forEach((b,i)=>b.classList.toggle('on',i<n));
+ };
+ a.onended=()=>{btn.textContent='▶';barras.forEach(b=>b.classList.remove('on'));dur.textContent=fmt(a.duration);};
+ btn.onclick=()=>{
+  document.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause();});
+  document.querySelectorAll('.play').forEach(o=>{if(o!==btn)o.textContent='▶';});
+  if(a.paused){a.play();btn.textContent='❚❚';}
+  else{a.pause();btn.textContent='▶';}
+ };
+ wrap.append(btn,ondas,dur,a);
+ return wrap;
 }
 async function cargar(){
  if(!room)return;
@@ -117,16 +276,21 @@ async function cargar(){
   etag=res.headers.get('ETag');
   let data=await res.json();
   let box=document.getElementById('msgs');box.innerHTML='';
-  if(data)Object.values(data).sort((a,b)=>a.ts-b.ts).slice(-100).forEach(m=>{
-   let d=document.createElement('div');
-   d.className='b'+(m.n===me?' me':'');
-   if(m.img){let i=document.createElement('img');i.src=m.img;d.appendChild(i);}
-   else if(m.audio){let a=document.createElement('audio');a.controls=true;a.src=m.audio;d.appendChild(a);}
-   else d.textContent=m.t||'';
-   let h=document.createElement('small');
-   h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-   d.appendChild(h);box.appendChild(d);
-  });
+  if(data){
+   let lista=Object.values(data).sort((a,b)=>a.ts-b.ts);
+   revisarEgg(lista.map(m=>m.n));
+   lista.slice(-100).forEach(m=>{
+    let d=document.createElement('div');
+    d.className='b'+(m.n===me?' me':'');
+    if(m.img){let i=document.createElement('img');i.src=m.img;d.appendChild(i);}
+    else if(m.audio){d.appendChild(reproductor(m.audio,m.ts%97));}
+    else d.textContent=m.t||'';
+    let h=document.createElement('small');
+    h.textContent=m.n+' · '+new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    d.appendChild(h);box.appendChild(d);
+   });
+  }
+  if(box.lastChild)box.lastChild.classList.add('pop');
   box.scrollTop=999999;
  }catch(e){}
 }
